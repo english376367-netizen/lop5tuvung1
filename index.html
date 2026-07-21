@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luyện Viết Từ Vựng Tiếng Anh</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --border-color: #d1d5db;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        p.instruction {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .vietnamese-col {
+            width: 50%;
+            font-weight: 500;
+        }
+
+        .english-col {
+            width: 50%;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        input.correct {
+            border-color: var(--success-color);
+            background-color: #ecfdf5;
+            color: #065f46;
+        }
+
+        input.incorrect {
+            border-color: var(--error-color);
+            background-color: #fef2f2;
+            color: #991b1b;
+        }
+
+        .btn-container {
+            text-align: center;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        #result-summary {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Luyện Viết Từ Vựng</h1>
+    <p class="instruction">Hãy điền từ tiếng Anh tương ứng với nghĩa tiếng Việt vào các ô trống bên dưới, sau đó bấm nút chấm điểm.</p>
+
+    <form id="vocab-form" onsubmit="event.preventDefault(); checkAnswers();">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tiếng Việt (Nghĩa)</th>
+                    <th>Tiếng Anh (Học sinh viết)</th>
+                </tr>
+            </thead>
+            <tbody id="vocab-table-body">
+                <!-- Dữ liệu từ vựng sẽ được render bằng JavaScript -->
+            </tbody>
+        </table>
+
+        <div class="btn-container">
+            <button type="submit">Chấm Đáp Án</button>
+        </div>
+    </form>
+
+    <div id="result-summary"></div>
+</div>
+
+<script>
+    const vocabList = [
+        { en: "Meet", vi: "gặp" },
+        { en: "Can you tell me about yourself, Lan?", vi: "Bạn có thể kể cho tôi nghe về bạn được không, Lan?" },
+        { en: "Can", vi: "có thể" },
+        { en: "Tell", vi: "nói" },
+        { en: "About", vi: "về" },
+        { en: "Yourself", vi: "bản thân bạn" },
+        { en: "Live", vi: "sống" },
+        { en: "New", vi: "mới" },
+        { en: "Pupil", vi: "học sinh" },
+        { en: "City", vi: "Thành phố" },
+        { en: "Class", vi: "Lớp học" },
+        { en: "Countryside", vi: "Vùng nông thôn" },
+        { en: "Dolphin", vi: "Cá heo" },
+        { en: "Pink", vi: "Màu hồng" },
+        { en: "Animal", vi: "Động vật" },
+        { en: "Sandwich", vi: "Bánh kẹp" },
+        { en: "Table tennis", vi: "Bóng bàn" },
+        { en: "Panda", vi: "Gấu trúc" },
+        { en: "Introduce", vi: "Giới thiệu" },
+        { en: "Town", vi: "Thị trấn" },
+        { en: "Village", vi: "Ngôi làng" }
+    ];
+
+    const tableBody = document.getElementById('vocab-table-body');
+
+    // Render danh sách từ vựng ra bảng
+    vocabList.forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td class="vietnamese-col">${item.vi}</td>
+            <td class="english-col">
+                <input type="text" data-index="${index}" placeholder="Nhập tiếng Anh..." autocomplete="off">
+            </td>
+        `;
+        tableBody.appendChild(row);
+    });
+
+    function checkAnswers() {
+        const inputs = document.querySelectorAll('input[type="text"]');
+        let correctCount = 0;
+
+        inputs.forEach((input) => {
+            const index = input.getAttribute('data-index');
+            const userValue = input.value.trim();
+            const correctValue = vocabList[index].en;
+
+            // So sánh không phân biệt hoa thường và khoảng trắng thừa
+            if (userValue.toLowerCase() === correctValue.toLowerCase()) {
+                input.classList.remove('incorrect');
+                input.classList.add('correct');
+                correctCount++;
+            } else {
+                input.classList.remove('correct');
+                input.classList.add('incorrect');
+            }
+        });
+
+        const summary = document.getElementById('result-summary');
+        summary.innerHTML = `Kết quả: Đúng <span style="color: var(--success-color);">${correctCount}</span> / ${vocabList.length} từ.`;
+    }
+</script>
+
+</body>
+</html>
